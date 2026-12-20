@@ -1,0 +1,42 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cucumber-playwright-job
+spec:
+  backoffLimit: 1 # Retry once if the test pod fails
+  template:
+    spec:
+      containers:
+        - name: playwright-bdd-runner
+          image: ghoraitanmay63/cucumber-playwright-bdd:latest
+          imagePullPolicy: Always
+          env:
+            - name: HEADLESS
+              value: "true"
+            - name: BASE_URL
+              value: "https://saucedemo.com"
+            - name: STANDARD_USER
+              valueFrom:
+                secretKeyRef:
+                  name: playwright-test-secrets
+                  key: STANDARD_USER
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: playwright-test-secrets
+                  key: PASSWORD
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi" # Prevents Chromium out-of-memory crashes in pods
+              cpu: "1000m"
+          volumeMounts:
+            - mountPath: /dev/shm
+              name: dshm
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory # Gives Chromium shared memory inside Kubernetes
+      restartPolicy: Never
