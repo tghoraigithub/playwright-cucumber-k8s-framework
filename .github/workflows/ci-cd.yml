@@ -1,0 +1,46 @@
+name: Cucumber-Playwright Docker CI
+
+# Trigger pipeline on every push  request to main
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  docker-e2e-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Pull your latest code from GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Build your optimized Docker image
+      - name: Build Playwright-Cucumber Docker image
+        run: docker build -t cucumber-playwright-bdd:latest .
+
+      # 3. Create local reports folder on the CI runner
+      - name: Prepare reports directory
+        run: mkdir -p reports
+
+      # 4. Run Cucumber tests inside the Docker container
+      # (Note: '|| true' lets the pipeline reach the report upload step even if a test fails)
+      - name: Run Cucumber tests in Docker
+        id: test_run
+        run: |
+          docker run --rm \
+            --ipc=host \
+            -e HEADLESS=true \
+            -e BASE_URL=https://saucedemo.com \
+            -e STANDARD_USER=standard_user \
+            -e PASSWORD=secret_sauce \
+            -v "${{ github.workspace }}/reports:/app/reports" \
+            cucumber-playwright-bdd:latest
+
+      # 5. Upload cucumber-report.html so you can download it from GitHub Actions
+      - name: Upload Cucumber HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-html-report
+          path: reports/cucumber-report.html
+          retention-days: 7
