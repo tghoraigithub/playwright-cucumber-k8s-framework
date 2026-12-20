@@ -31,8 +31,8 @@ Orchestration
 
 Project Structure
 
-Show Code
-Download diagram SVG
+<img width="818" height="554" alt="image" src="https://github.com/user-attachments/assets/d5d03093-635e-4c96-896e-039762b8a0e4" />
+
 
 Key Framework Features
 
